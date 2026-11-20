@@ -1,12 +1,28 @@
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Python virtual environments
 .venv/
 venv/
 venv312/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Database containing user information
 zerophish.db
+
+# IDE settings
 .vscode/
 .idea/
+
+# logs
 server.log
+*.log
+
+# Documents
 *.docx
+

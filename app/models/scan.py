@@ -1,6 +1,9 @@
+
 from typing import Optional
+from datetime import datetime, timezone
+
 from sqlmodel import Field, SQLModel
-from datetime import datetime
+
 
 class ScanRecordBase(SQLModel):
     content: str
@@ -10,9 +13,13 @@ class ScanRecordBase(SQLModel):
     details: Optional[str] = None
     user_id: Optional[int] = Field(default=None, foreign_key="user.id")
 
+
 class ScanRecord(ScanRecordBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    scanned_at: datetime = Field(default_factory=datetime.utcnow)
+    scanned_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
 
 class ScanRecordRead(ScanRecordBase):
     id: int

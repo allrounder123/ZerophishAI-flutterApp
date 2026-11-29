@@ -10,6 +10,7 @@ from app.models.scan import ScanRecord
 from app.models.user import User
 from app.api.auth import get_current_user
 from app.services.scanner import scan_content
+from app.services.subscriptions import get_monthly_scan_usage, get_plan
 
 router = APIRouter(prefix="/api", tags=["scans"])
 
@@ -56,8 +57,6 @@ def perform_scan(
     if not payload.content.strip():
         raise HTTPException(status_code=400, detail="Content cannot be empty.")
 
-    analysis = scan_content(payload.content, payload.scan_type)
-
     # Try to get current user (optional — extension works without login)
     current_user = None
     if token:
@@ -70,6 +69,37 @@ def perform_scan(
                 current_user = session.get(User, user_id)
         except Exception:
             pass  # Invalid token — scan anyway, just don't save
+
+    if current_user:
+        plan = get_plan(current_user.subscription_plan)
+        if plan is None:
+            raise HTTPException(
+                status_code=500,
+                detail="The account has an unsupported subscription plan.",
+            )
+        if payload.scan_type.strip().lower() not in {
+            scan_type.lower() for scan_type in plan["scan_types"]
+        }:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    f"{plan['name']} plan does not include "
+                    f"{payload.scan_type} scanning."
+                ),
+            )
+
+        scans_used, _, _ = get_monthly_scan_usage(session, current_user.id)
+        if scans_used >= plan["scan_limit"]:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"The {plan['name']} plan includes "
+                    f"{plan['scan_limit']:,} scans per month. "
+                    "Your monthly scan limit has been reached."
+                ),
+            )
+
+    analysis = scan_content(payload.content, payload.scan_type)
 
     if current_user:
         record = ScanRecord(

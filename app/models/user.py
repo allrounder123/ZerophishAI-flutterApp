@@ -36,6 +36,9 @@ class UserBase(SQLModel):
 class User(UserBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     hashed_password: str
+    subscription_plan: str = Field(default="Free")
+    security_alerts_enabled: bool = Field(default=True)
+    weekly_report_enabled: bool = Field(default=False)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)
     )

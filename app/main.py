@@ -14,6 +14,7 @@ if str(root_path) not in sys.path:
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.requests import Request
@@ -22,6 +23,8 @@ from app.core.middleware import RateLimitMiddleware
 from app.core.config import settings
 from app.api import auth as auth_router
 from app.api import scans as scans_router
+from app.api import subscriptions as subscriptions_router
+from app.api import preferences as preferences_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,9 +35,19 @@ app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
 
 app.add_middleware(RateLimitMiddleware)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Register API routers
 app.include_router(auth_router.router)
 app.include_router(scans_router.router)
+app.include_router(subscriptions_router.router)
+app.include_router(preferences_router.router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")

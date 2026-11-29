@@ -26,3 +26,24 @@ server.log
 # Documents
 *.docx
 
+# All database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Flutter generated files
+mobile_app/.dart_tool/
+mobile_app/build/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.packages
+mobile_app/ios/Pods/
+
+# Flutter generated files
+.dart_tool/
+build/
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.iml

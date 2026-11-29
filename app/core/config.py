@@ -1,4 +1,9 @@
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 class Settings:
     PROJECT_NAME: str = "ZeroPhish AI"
@@ -12,6 +17,7 @@ class Settings:
     GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
     GITHUB_CLIENT_ID: str = os.getenv("GITHUB_CLIENT_ID", "")
     GITHUB_CLIENT_SECRET: str = os.getenv("GITHUB_CLIENT_SECRET", "")
+    OAUTH_WEB_ALLOWED_ORIGINS: str = os.getenv("OAUTH_WEB_ALLOWED_ORIGINS", "")
     
     # Redirect URI Base (e.g., https://your-app.render.com)
     REDIRECT_URI_BASE: str = os.getenv("REDIRECT_URI_BASE", "http://localhost:8000")

@@ -23,9 +23,10 @@ const _emailScanGreen = Color(0xFF10A87A);
 const _emailScanRed = Color(0xFFEF4444);
 
 class EmailScannerScreen extends StatefulWidget {
-  const EmailScannerScreen({this.onOpenDashboard, super.key});
+  const EmailScannerScreen({this.onOpenDashboard, this.onNavigate, super.key});
 
   final VoidCallback? onOpenDashboard;
+  final ValueChanged<String>? onNavigate;
 
   @override
   State<EmailScannerScreen> createState() => _EmailScannerScreenState();
@@ -134,6 +135,12 @@ class _EmailScannerScreenState extends State<EmailScannerScreen> {
   }
 
   void _handleNavigation(BuildContext context, String section) {
+    final onNavigate = widget.onNavigate;
+    if (onNavigate != null) {
+      onNavigate(section);
+      return;
+    }
+
     if (section == 'Dashboard') {
       if (widget.onOpenDashboard != null) {
         widget.onOpenDashboard!();

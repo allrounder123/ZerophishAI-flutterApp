@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/navigation/app_route_observer.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -87,8 +88,8 @@ class _HistoryScreenState extends State<HistoryScreen> with RouteAware {
       if (!mounted) return;
       if (error.statusCode == 401) {
         Navigator.of(context).pushNamedAndRemoveUntil<void>(
-          '/login',
-          (_) => false,
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
         );
         return;
       }

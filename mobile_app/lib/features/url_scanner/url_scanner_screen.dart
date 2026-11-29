@@ -31,11 +31,13 @@ class UrlScannerScreen extends StatefulWidget {
   const UrlScannerScreen({
     required this.onOpenEmailScan,
     this.onOpenDashboard,
+    this.onNavigate,
     super.key,
   });
 
   final VoidCallback onOpenEmailScan;
   final VoidCallback? onOpenDashboard;
+  final ValueChanged<String>? onNavigate;
 
   @override
   State<UrlScannerScreen> createState() => _UrlScannerScreenState();
@@ -137,6 +139,12 @@ class _UrlScannerScreenState extends State<UrlScannerScreen> {
   }
 
   void _handleNavigation(BuildContext context, String section) {
+    final onNavigate = widget.onNavigate;
+    if (onNavigate != null) {
+      onNavigate(section);
+      return;
+    }
+
     if (section == 'Dashboard') {
       if (widget.onOpenDashboard != null) {
         widget.onOpenDashboard!();

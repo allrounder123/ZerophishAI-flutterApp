@@ -5,13 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/scan_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../auth/login_screen.dart';
-import '../auth/registration_screen.dart';
-import '../dashboard/dashboard_screen.dart';
 
 const _landingPurple = Color(0xFF635BFF);
 const _landingPurpleHover = Color(0xFF524BE0);
@@ -108,10 +106,8 @@ class _LandingScreenState extends State<LandingScreen> {
         _showMessage('Your session has expired. Please sign in again.');
         return;
       }
-      Navigator.of(context).pushAndRemoveUntil<void>(
-        MaterialPageRoute<void>(builder: (_) => DashboardScreen(user: user)),
-        (_) => false,
-      );
+      Navigator.of(context)
+          .pushNamed<void>(AppRoutes.dashboard, arguments: user);
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message, isError: true);
     } finally {
@@ -194,16 +190,11 @@ class _LandingScreenState extends State<LandingScreen> {
   }
 
   void _openLogin(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const LoginScreen()));
+    Navigator.of(context).pushNamed<void>(AppRoutes.login);
   }
 
   void _openRegistration(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const RegistrationScreen(returnToLoginOnBack: true),
-      ),
-    );
+    Navigator.of(context).pushNamed<void>(AppRoutes.signup);
   }
 
   void _scrollTo(GlobalKey sectionKey) {

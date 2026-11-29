@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/navigation/app_routes.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/subscription_service.dart';
@@ -153,8 +154,10 @@ class _CurrentPlanCardState extends State<_CurrentPlanCard> {
     } on SubscriptionServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
         return;
       }
       setState(() => _error = error.message);

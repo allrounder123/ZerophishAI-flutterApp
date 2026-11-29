@@ -30,10 +30,28 @@ class AuthService {
   final FlutterSecureStorage _secureStorage;
   final OAuthBrowserAuthenticator? oauthAuthenticator;
 
-  Future<AuthSession> login({required String email, required String password}) {
-    return _authenticate(
+  Future<AuthSession> login({
+    required String email,
+    required String password,
+  }) async {
+    final session = await _authenticate(
       '/auth/login',
       body: {'email': email, 'password': password},
+    );
+    final promptKey = _passwordPromptKey(email);
+    try {
+      final alreadyPrompted = await _secureStorage.read(key: promptKey);
+      if (alreadyPrompted == 'true') return session;
+      await _secureStorage.write(key: promptKey, value: 'true');
+    } on PlatformException {
+      throw const AuthServiceException(
+        'Could not securely remember the password-save prompt state.',
+      );
+    }
+    return AuthSession(
+      accessToken: session.accessToken,
+      user: session.user,
+      shouldOfferPasswordSave: true,
     );
   }
 
@@ -41,11 +59,20 @@ class AuthService {
     required String fullName,
     required String email,
     required String password,
-  }) {
-    return _authenticate(
+  }) async {
+    final session = await _authenticate(
       '/auth/register',
       body: {'full_name': fullName, 'email': email, 'password': password},
+      persistSession: false,
     );
+    await logout();
+    return session;
+  }
+
+  String _passwordPromptKey(String email) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final emailHash = sha256.convert(utf8.encode(normalizedEmail));
+    return 'zerophish_password_prompted_$emailHash';
   }
 
   Future<AuthSession> signInWithProvider(OAuthProvider provider) async {
@@ -190,14 +217,17 @@ class AuthService {
   Future<AuthSession> _authenticate(
     String path, {
     required Map<String, String> body,
+    bool persistSession = true,
   }) async {
     try {
       final response = await _apiService.post(path, body: body);
       final session = AuthSession.fromJson(response);
-      await _secureStorage.write(
-        key: _tokenStorageKey,
-        value: session.accessToken,
-      );
+      if (persistSession) {
+        await _secureStorage.write(
+          key: _tokenStorageKey,
+          value: session.accessToken,
+        );
+      }
       return session;
     } on ApiException catch (error) {
       throw AuthServiceException(error.message, statusCode: error.statusCode);
@@ -320,10 +350,15 @@ enum OAuthProvider {
 }
 
 class AuthSession {
-  const AuthSession({required this.accessToken, required this.user});
+  const AuthSession({
+    required this.accessToken,
+    required this.user,
+    this.shouldOfferPasswordSave = false,
+  });
 
   final String accessToken;
   final AuthUser user;
+  final bool shouldOfferPasswordSave;
 
   factory AuthSession.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {

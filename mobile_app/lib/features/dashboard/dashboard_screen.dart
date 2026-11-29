@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/navigation/app_route_observer.dart';
+import '../../core/navigation/app_routes.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/auth_service.dart';
@@ -151,8 +152,10 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     } on DashboardServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
         return;
       }
       setState(() => _error = error.message);
@@ -179,8 +182,10 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
     } on NotificationPreferencesServiceException catch (error) {
       if (!context.mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
       } else {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -253,6 +258,11 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   }
 
   void _handleNavigation(BuildContext context, String feature) {
+    if (feature == 'Help Center') {
+      unawaited(_openHelpCenter(context));
+      return;
+    }
+
     final onNavigate = widget.onNavigate;
     if (onNavigate != null) {
       onNavigate(feature);
@@ -264,10 +274,6 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
       if (dashboardRoute != null) {
         Navigator.of(context).popUntil((route) => route == dashboardRoute);
       }
-      return;
-    }
-    if (feature == 'Help Center') {
-      unawaited(_openHelpCenter(context));
       return;
     }
     if (feature == 'Upgrade Plan') {

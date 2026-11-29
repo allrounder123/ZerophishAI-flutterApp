@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/navigation/app_routes.dart';
 import '../core/services/auth_service.dart';
 import '../core/theme/app_colors.dart';
 
@@ -216,7 +217,10 @@ class _AccountMenuButtonState extends State<AccountMenuButton> {
 
   Future<void> _goToLogin() async {
     if (!mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil<void>('/login', (_) => false);
+    Navigator.of(context).pushNamedAndRemoveUntil<void>(
+      AppRoutes.login,
+      (route) => route.settings.name == AppRoutes.home,
+    );
   }
 
   void _showMessage(String message) {

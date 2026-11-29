@@ -5,6 +5,7 @@ import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -97,8 +98,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   void _handleLoadError(String message, int? statusCode) {
     if (!mounted) return;
     if (statusCode == 401) {
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil<void>(
+        AppRoutes.login,
+        (route) => route.settings.name == AppRoutes.home,
+      );
       return;
     }
     setState(() => _error = message);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/notification_preferences_service.dart';
@@ -99,8 +100,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final user = await _authService.validateSession();
       if (!mounted) return;
       if (user == null) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
         return;
       }
       setState(() => _user = user);
@@ -108,8 +111,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on AuthServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
       } else {
         setState(() {
           _notificationPreferencesError = error.message;
@@ -133,8 +138,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on NotificationPreferencesServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
       } else {
         setState(() => _notificationPreferencesError = error.message);
       }
@@ -166,8 +173,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on NotificationPreferencesServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
       } else {
         _showMessage(error.message);
       }
@@ -212,7 +221,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await _authService.logout();
       if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil<void>('/', (_) => false);
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil<void>(AppRoutes.home, (_) => false);
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message);
     } finally {
@@ -262,8 +272,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } on AuthServiceException catch (error) {
       if (!mounted) return;
       if (error.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil<void>('/login', (_) => false);
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(
+          AppRoutes.login,
+          (route) => route.settings.name == AppRoutes.home,
+        );
       } else {
         _showMessage(error.message);
       }

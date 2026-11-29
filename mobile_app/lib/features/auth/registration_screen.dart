@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../dashboard/dashboard_screen.dart';
 import 'auth_validators.dart';
-import 'login_screen.dart';
 import 'widgets/auth_page_layout.dart';
 import 'widgets/auth_submit_button.dart';
 import 'widgets/auth_text_field.dart';
@@ -51,20 +49,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      final session = await _authService.register(
+      await _authService.register(
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
       if (!mounted) return;
 
-      TextInput.finishAutofillContext(shouldSave: true);
-      Navigator.of(context).pushAndRemoveUntil<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => DashboardScreen(user: session.user),
-        ),
-        (_) => false,
-      );
+      _openLogin();
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message, isError: true);
     } finally {
@@ -78,12 +70,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     try {
       final session = await _authService.signInWithProvider(provider);
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => DashboardScreen(user: session.user),
-        ),
-        (_) => false,
-      );
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.dashboard, arguments: session.user);
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message, isError: true);
     } finally {
@@ -104,9 +92,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   void _openLogin() {
     if (widget.returnToLoginOnBack) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      );
+      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
     } else {
       Navigator.of(context).pop();
     }

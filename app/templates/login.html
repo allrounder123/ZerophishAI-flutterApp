@@ -75,7 +75,7 @@
                 <p>Sign in to your account</p>
             </div>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" name="login" action="/auth/login" method="post" autocomplete="on" novalidate>
                 <div id="login-error" style="display:none; background:#fff5f5; border:1px solid #ef4444; color:#ef4444; padding:12px; border-radius:6px; margin-bottom:16px; font-size:0.875rem;"></div>
 
                 <div class="form-field">
@@ -84,7 +84,7 @@
                     </div>
                     <div class="field-input-wrap">
                         <i class="fa-regular fa-envelope field-icon-left"></i>
-                        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+                        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="username">
                     </div>
                 </div>
 

@@ -95,6 +95,8 @@ dependencies:
   file_saver: ^0.7.0
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   flutter_secure_storage: ^9.2.4
   flutter_web_auth_2: ^6.1.0
   font_awesome_flutter: ^11.0.0

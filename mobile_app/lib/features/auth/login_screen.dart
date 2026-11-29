@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/navigation/app_routes.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../dashboard/dashboard_screen.dart';
 import 'auth_validators.dart';
-import 'registration_screen.dart';
 import 'widgets/auth_page_layout.dart';
 import 'widgets/auth_submit_button.dart';
 import 'widgets/auth_text_field.dart';
@@ -26,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isSubmitting = false;
+  bool _shouldSaveAutofillOnDispose = false;
   OAuthProvider? _loadingSocialProvider;
 
   @override
@@ -46,13 +45,13 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      TextInput.finishAutofillContext(shouldSave: true);
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => DashboardScreen(user: session.user),
-        ),
-        (_) => false,
+      setState(
+        () => _shouldSaveAutofillOnDispose = session.shouldOfferPasswordSave,
       );
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.dashboard, arguments: session.user);
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message, isError: true);
     } finally {
@@ -66,12 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final session = await _authService.signInWithProvider(provider);
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => DashboardScreen(user: session.user),
-        ),
-        (_) => false,
-      );
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.dashboard, arguments: session.user);
     } on AuthServiceException catch (error) {
       if (mounted) _showMessage(error.message, isError: true);
     } finally {
@@ -91,9 +86,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openRegistration() {
-    return Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const RegistrationScreen()));
+    return Navigator.of(context)
+        .pushNamed<void>(AppRoutes.signup, arguments: false);
   }
 
   @override
@@ -107,6 +101,9 @@ class _LoginScreenState extends State<LoginScreen> {
       onGoogleSignIn: () => _signInWithProvider(OAuthProvider.google),
       onGitHubSignIn: () => _signInWithProvider(OAuthProvider.github),
       isBusy: _isSubmitting || _loadingSocialProvider != null,
+      autofillContextAction: _shouldSaveAutofillOnDispose
+          ? AutofillContextAction.commit
+          : AutofillContextAction.cancel,
       loadingSocialProvider: _loadingSocialProvider,
       form: Form(
         key: _formKey,
@@ -120,10 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
               validator: AuthValidators.email,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
-              autofillHints: const [
-                AutofillHints.username,
-                AutofillHints.email,
-              ],
+              autofillHints: const [AutofillHints.username],
               prefixIcon: Icons.email_outlined,
             ),
             const SizedBox(height: 18),

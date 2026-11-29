@@ -15,6 +15,7 @@ class AuthPageLayout extends StatelessWidget {
     required this.onGoogleSignIn,
     required this.onGitHubSignIn,
     required this.isBusy,
+    this.autofillContextAction = AutofillContextAction.cancel,
     this.loadingSocialProvider,
     super.key,
   });
@@ -27,6 +28,7 @@ class AuthPageLayout extends StatelessWidget {
   final VoidCallback onGoogleSignIn;
   final VoidCallback onGitHubSignIn;
   final bool isBusy;
+  final AutofillContextAction autofillContextAction;
   final OAuthProvider? loadingSocialProvider;
 
   @override
@@ -333,7 +335,7 @@ class AuthPageLayout extends StatelessWidget {
             style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 26),
-          AutofillGroup(child: form),
+          AutofillGroup(onDisposeAction: autofillContextAction, child: form),
           const SizedBox(height: 22),
           _buildSocialActions(context, textTheme),
           const SizedBox(height: 18),
